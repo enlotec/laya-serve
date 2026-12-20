@@ -9,10 +9,10 @@ permissive license used by Laya. Copyright © enlotec.
 
 ## Run locally
 
-Python 3.14 is required.
+Python 3.15 is required.
 
 ```powershell
-uv venv --python 3.14
+uv venv --python 3.15
 uv pip install -e ".[dev]"
 enlotec-laya-serve
 ```
@@ -182,7 +182,7 @@ docker compose -f docker-compose.yaml -f docker-compose.gpu.yaml logs -f laya
 ```
 
 The override selects `runtime-gpu`, sets `LAYA_DEVICE=cuda`, and reserves all NVIDIA GPUs.
-The Dockerfile currently installs CUDA 12.8 PyTorch wheels (`TORCH_INDEX=cu128`), so the host
+The Dockerfile currently installs CUDA 13.4 PyTorch wheels (`TORCH_INDEX=cu134`), so the host
 driver must support that runtime. For device reservations, see
 [Docker's GPU Compose guide](https://docs.docker.com/compose/how-tos/gpu-support/).
 

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.14-slim AS base
+FROM python:3.15-slim AS base
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -19,7 +19,7 @@ COPY laya_serve /build/laya_serve
 RUN uv pip install --system --no-cache .
 
 FROM base AS runtime-cpu
-COPY --from=build-cpu /usr/local/lib/python3.14/site-packages /usr/local/lib/python3.14/site-packages
+COPY --from=build-cpu /usr/local/lib/python3.15/site-packages /usr/local/lib/python3.15/site-packages
 COPY --from=build-cpu /usr/local/bin/enlotec-laya-serve /usr/local/bin/enlotec-laya-serve
 COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN useradd --create-home --uid 10001 laya
@@ -30,14 +30,14 @@ ENTRYPOINT ["docker-entrypoint.sh", "enlotec-laya-serve"]
 FROM base AS build-gpu
 WORKDIR /build
 COPY pyproject.toml uv.lock README.md /build/
-ARG TORCH_INDEX=cu128
+ARG TORCH_INDEX=cu134
 RUN uv pip install --system --no-cache torch --index-url https://download.pytorch.org/whl/${TORCH_INDEX}
 COPY laya_serve /build/laya_serve
 RUN uv pip install --system --no-cache .
 
 FROM base AS runtime-gpu
 ENV TORCH_DISABLE_NATIVE_JIT=1
-COPY --from=build-gpu /usr/local/lib/python3.14/site-packages /usr/local/lib/python3.14/site-packages
+COPY --from=build-gpu /usr/local/lib/python3.15/site-packages /usr/local/lib/python3.15/site-packages
 COPY --from=build-gpu /usr/local/bin/enlotec-laya-serve /usr/local/bin/enlotec-laya-serve
 COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN useradd --create-home --uid 10001 laya
